@@ -11,7 +11,7 @@ filament_sensor:filament_sensor_2
 pre_cut_pos_x:38 #48.0#223.8
 pre_cut_pos_y:280.0 #230
 cut_pos_x:38 #48.0#223.8
-cut_pos_y:304.6 #302
+cut_pos_y:304.0#302
 cut_pos_offset:1.3
 #middle_cut_pos_y:
 Tn_retrude:-20.00 #-60
@@ -61,13 +61,13 @@ gcode:
   M84
   ;BOX_RETRUDE_MATERIAL_WITH_TNN
   ;BOX_MOVE_TO_SAFE_POS
-  
+
 [gcode_macro pre_cut_box]
-variable_pre_cut_retrusion: 35 #28 mm, heatbreak filament length, so there is approx 65-37 = 28 mm filament left in the nozzle after cutting
+variable_pre_cut_retrusion: 32 #28 mm, heatbreak filament length, so there is approx 65-37 = 28 mm filament left in the nozzle after cutting
 variable_pre_cut_retrusion_speed: 40 
 variable_max_wait_for_preload: 30 # sec, timout for preload
 variable_extrude_before_purge: 50 #36 mm, how much to extrude before moving to the purge tower. We need some pressure there to not print have large holes in the purge tower
-variable_purge_speed: 8 # volumetric speed mm3/s 18 = rapido, 10 = mais eficiente
+variable_purge_speed: 7 # volumetric speed mm3/s 18 = rapido, 7 = mais eficiente
 gcode:
  ; placeholder – no commands
 
@@ -273,10 +273,10 @@ gcode:
     M106 S{200}
     G4 P2000
     # We need extra accel to make the hopper eject properly
-    SET_VELOCITY_LIMIT ACCEL=20000 ACCEL_TO_DECEL=20000
-    G1 Y{y_safe} F30000
-    BOX_GOTO_HOPPER
-    G1 Y{y_safe} F30000
+    SET_VELOCITY_LIMIT ACCEL=7000 ACCEL_TO_DECEL=4000
+	G1 Y295 F9000
+	BOX_GOTO_HOPPER
+	G1 Y295 F9000
     # Restore
     SET_VELOCITY_LIMIT ACCEL={old_accel} ACCEL_TO_DECEL={old_accel_to_decel}
     M106 S{fan0_saved * 255}
@@ -285,7 +285,7 @@ gcode:
     G91
     G1 E-{after_purge_retract} F2400 # compensate for gcode filament retraction prior to the toolchange. The slicer thinks the filament is retraced and will extrude it later again.
     G90
-    G1 Z{saved_z} F600 # This is only necessary when using Orca Slicer pre 2.3.2
+    G1 Z{saved_z} F600
     M400
 
     # Set new Material
@@ -343,4 +343,3 @@ gcode:
   M400
   BOX_GET_REMAIN_LEN ADDR={params.ADDR} NUM={params.NUM}
   M400
- 
